@@ -7,6 +7,8 @@ A realistic human eye in a single HTML file. It looks at your mouse, blinks, cha
 > [!NOTE]
 > This was made by AI. It is not scientifically accurate.
 
+This copy is a modified version: the text inside the eye has been translated into Italian. The original is by [Mohammed Hashim](https://github.com/mhnoni/Interactive-eye).
+
 ## Controls
 
 | What | Mouse and keyboard | Touch |

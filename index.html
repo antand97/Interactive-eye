@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
+<!-- Occhio interattivo, di Mohammed Hashim (https://github.com/mhnoni/Interactive-eye). Licenza FUML 1.0, vedi il file LICENSE. Versione modificata: testi tradotti in italiano. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Eye</title>
-<meta name="claude:search" content="An interactive, photo-real close-up of a human eye, drawn live on the graphics card. It looks at the cursor, a click makes it blink, a right-click changes the iris color, and key T makes it cry: tears well up on the lower lid, spill over and run down the skin. The mouse wheel zooms smoothly from the whole eye down to single living cells: key 1 goes into the iris, key 2 through the pupil to the retina.">
+<title>Occhio</title>
+<meta name="claude:search" content="Un primo piano interattivo e fotorealistico di un occhio umano, disegnato in tempo reale dalla scheda grafica. Segue il cursore, con un clic ammicca, con un clic destro cambia il colore dell'iride e con il tasto T piange: le lacrime si raccolgono sulla palpebra inferiore, traboccano e scorrono sulla pelle. La rotellina del mouse ingrandisce gradualmente dall'occhio intero fino alle singole cellule viventi: il tasto 1 entra nell'iride, il tasto 2 attraversa la pupilla fino alla retina.">
 <style>
   :root { --ink: 236 232 226; --accent: 143 230 223; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -68,13 +69,13 @@
 </style>
 </head>
 <body>
-<canvas id="gl" role="img" aria-label="A close-up of a human eye that looks at your cursor. Scroll or use the arrow keys to zoom, click or press space to blink, right-click or press C to change its color, press T to make it cry."></canvas>
+<canvas id="gl" role="img" aria-label="Primo piano di un occhio umano che segue il cursore. Usa la rotellina o i tasti freccia per lo zoom, fai clic o premi la barra spaziatrice per ammiccare, fai clic destro o premi C per cambiare colore, premi T per farlo piangere."></canvas>
 
 <div class="hud" id="hud">
   <ul id="tips" class="veil">
-    <li class="mouse"><b>Scroll</b> to zoom</li><li class="mouse"><b>Click</b> to blink</li><li class="mouse"><b>Right-click</b> to change color</li>
-    <li class="touch"><b>Pinch</b> to zoom</li><li class="touch"><b>Tap</b> to blink</li><li class="touch"><b>Hold</b> to change color</li>
-    <li class="mouse key late">After a click:</li><li class="mouse key"><b>1</b> iris</li><li class="mouse key"><b>2</b> pupil</li><li class="mouse key"><b>T</b> tears</li>
+    <li class="mouse"><b>Rotellina</b> per lo zoom</li><li class="mouse"><b>Clic</b> per ammiccare</li><li class="mouse"><b>Clic destro</b> per cambiare colore</li>
+    <li class="touch"><b>Pizzica</b> per lo zoom</li><li class="touch"><b>Tocca</b> per ammiccare</li><li class="touch"><b>Tieni premuto</b> per cambiare colore</li>
+    <li class="mouse key late">Dopo un clic:</li><li class="mouse key"><b>1</b> iride</li><li class="mouse key"><b>2</b> pupilla</li><li class="mouse key"><b>T</b> lacrime</li>
   </ul>
   <div id="where" class="veil">
     <h1 id="title" aria-live="polite"></h1>
@@ -83,12 +84,12 @@
   </div>
   <div id="depth" class="veil" aria-hidden="true"><div id="rail"></div><div id="stops"></div><div id="knob"></div></div>
   <div id="keys">
-    <button type="button" id="k1" aria-pressed="true"><kbd>1</kbd>Iris</button>
-    <button type="button" id="k2" aria-pressed="false"><kbd>2</kbd>Pupil</button>
+    <button type="button" id="k1" aria-pressed="true"><kbd>1</kbd>Iride</button>
+    <button type="button" id="k2" aria-pressed="false"><kbd>2</kbd>Pupilla</button>
   </div>
 </div>
 
-<div id="boot"><div><p id="bootmsg" role="alert">Growing an iris</p><div id="load"><i></i></div></div></div>
+<div id="boot"><div><p id="bootmsg" role="alert">Creazione dell'iride in corso</p><div id="load"><i></i></div></div></div>
 
 <!-- The scripts, by subject. Each starts with a comment that says what it does; everything hangs off one global, EYE.
      core, shared    WebGL2 helpers, noise, the eight palettes          micro            tissue and pigment cells of the iris
@@ -115,7 +116,7 @@ const EYE = { modules: {}, stages: {}, GLSL: {}, dev: false };
       alpha: false, antialias: false, depth: false, stencil: false,
       powerPreference: 'high-performance', preserveDrawingBuffer: false,
     });
-    if (!gl) throw new Error('This page needs WebGL2. Turn on hardware acceleration in the browser settings, or open it in an up-to-date Chrome or Edge.');
+    if (!gl) throw new Error("Questa pagina richiede WebGL2. Attiva l'accelerazione hardware nelle impostazioni del browser, oppure aprila con una versione aggiornata di Chrome o Edge.");
     E.canvas = canvas;
     E.ext = {
       cbf: gl.getExtension('EXT_color_buffer_float'),
@@ -125,7 +126,7 @@ const EYE = { modules: {}, stages: {}, GLSL: {}, dev: false };
       par: gl.getExtension('KHR_parallel_shader_compile'),
       timer: gl.getExtension('EXT_disjoint_timer_query_webgl2'),
     };
-    if (!E.ext.cbf) throw new Error('This page needs a graphics chip that can draw into floating-point textures, and this one cannot.');
+    if (!E.ext.cbf) throw new Error('Questa pagina richiede un chip grafico in grado di disegnare su texture in virgola mobile, e questo non lo supporta.');
     E.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     gl.disable(gl.DITHER);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -252,7 +253,7 @@ const EYE = { modules: {}, stages: {}, GLSL: {}, dev: false };
         }
       }
       const l = gl.getProgramInfoLog(P.p); if (l) console.error(`link "${P.name}": ${l}`);
-      throw new Error(`Shader "${P.name}" failed to compile`);
+      throw new Error(`Compilazione dello shader "${P.name}" non riuscita`);
     }
     P.ms = performance.now() - P.t0;
     P.u = {};
@@ -6126,27 +6127,27 @@ void main(){
      m = starts at this macro/tissue view width (mm);  r = starts at this retina view width (mm) */
   U.STOPS = [
     [
-      { m: 99,    name: 'Eye',               note: 'It follows your cursor.' },
-      { m: 15,    name: 'Iris',              note: 'A ring of muscle and connective tissue about 12 mm across. It sets the size of the pupil.' },
-      { m: 7,     name: 'Collarette and crypts', note: 'The collarette is the wavy border around the pupil zone. Along it the surface opens into dark pits, the crypts.' },
-      { m: 3,     name: 'Stromal fibers',    note: 'Cords of collagen, many of them sleeves around tiny blood vessels, hang in clear fluid.' },
-      { m: 0.85,  name: 'Living tissue',     note: 'Branching pigment cells cling to the fibers. Red blood cells drift by, slowed down about 50 times.' },
-      { m: 0.075, name: 'Melanocyte',        note: 'One pigment cell. How much melanin cells like this hold decides the color of the eye.' },
-      { m: 0.024, name: 'Inside the cell',   note: 'The nucleus among melanosomes, half-micron grains that carry the pigment.' },
+      { m: 99,    name: "Occhio",               note: "Segue il cursore." },
+      { m: 15,    name: "Iride",              note: "Un anello di muscolo e tessuto connettivo di circa 12 mm di diametro. Regola l'ampiezza della pupilla." },
+      { m: 7,     name: "Collaretto e cripte", note: "Il collaretto è il margine ondulato che delimita la zona pupillare. Lungo di esso la superficie si apre in fossette scure: le cripte di Fuchs." },
+      { m: 3,     name: "Fibre stromali",    note: "Fasci di collagene, molti dei quali avvolgono minuscoli vasi sanguigni, sospesi in un liquido trasparente." },
+      { m: 0.85,  name: "Tessuto vivo",     note: "Cellule pigmentate ramificate aderiscono alle fibre. I globuli rossi scorrono, rallentati di circa 50 volte." },
+      { m: 0.075, name: "Melanocita",        note: "Una singola cellula pigmentata. La quantità di melanina contenuta in cellule come questa determina il colore dell'occhio." },
+      { m: 0.024, name: "Dentro la cellula",   note: "Il nucleo tra i melanosomi, granuli di mezzo micrometro che contengono il pigmento." },
     ],
     [
-      { m: 99,    name: 'Eye',               note: 'It follows your cursor.' },
-      { m: 15,    name: 'Pupil',             note: 'Not a black disc but an opening. From outside it looks dark because so little light finds its way back out.' },
-      { m: A.HAND.rim, name: 'Through the lens',  note: 'Past the clear lens and the gel behind it, to the back of the eye.' },
-      { r: 10.5,  name: 'Retina',            note: 'Vessels fan out from the optic disc and curve around the macula, the center of your sight.' },
-      { r: 6.4,   name: 'Fovea',             note: 'Capillaries stop short of the very center, leaving a clear window for the sharpest vision.' },
-      { r: 1.6,   name: 'Photoreceptors',    note: 'A living mosaic. Each bright dot is one cell catching light.' },
-      { r: 0.5,   name: 'Cones and rods',    note: 'Wide cones see color and detail, slim rods see in the dark. As in an electron microscope, colors added.' },
-      { r: 0.06,  name: 'Between the cells', note: 'Their tips rest in the pigment layer, shown in pink, which feeds them and soaks up stray light.' },
-      { r: 0.021, name: 'Where light is caught', note: 'Packed mitochondria power a stack of thin discs. Light absorbed there starts a nerve signal.' },
+      { m: 99,    name: "Occhio",               note: "Segue il cursore." },
+      { m: 15,    name: "Pupilla",             note: "Non è un disco nero ma un'apertura. Dall'esterno appare scura perché pochissima luce riesce a uscirne." },
+      { m: A.HAND.rim, name: "Attraverso il cristallino",  note: "Oltre il cristallino trasparente e il corpo vitreo retrostante, fino al fondo oculare." },
+      { r: 10.5,  name: "Retina",            note: "I vasi si diramano dal disco ottico (papilla) e curvano attorno alla macula, il centro della visione." },
+      { r: 6.4,   name: "Fovea",             note: "I capillari si arrestano prima del centro (zona avascolare foveale), lasciando libera la via per la visione più nitida." },
+      { r: 1.6,   name: "Fotorecettori",    note: "Un mosaico vivente. Ogni punto luminoso è una cellula che cattura la luce." },
+      { r: 0.5,   name: "Coni e bastoncelli",    note: "I coni, più larghi, percepiscono colori e dettagli; i bastoncelli, sottili, vedono al buio. Come al microscopio elettronico, con colori aggiunti." },
+      { r: 0.06,  name: "Tra le cellule", note: "Le estremità poggiano sull'epitelio pigmentato retinico (in rosa), che le nutre e assorbe la luce diffusa." },
+      { r: 0.021, name: "Dove si cattura la luce", note: "Fitti mitocondri forniscono energia a una pila di dischi sottili. La luce assorbita lì avvia un segnale nervoso." },
     ],
   ];
-  const TEARS = { name: 'Tears', note: 'Two tiny openings near the nose, the puncta, drain them away. Too many at once, and they spill over.' };      // while it cries
+  const TEARS = { name: "Lacrime", note: "Due piccole aperture vicino al naso, i punti lacrimali, le drenano. Se sono troppe tutte insieme, traboccano (epifora)." };      // while it cries
   const depthOf = s => s.m ? (s.m > 50 ? 0 : A.dForFov(s.m)) : A.dForRetina(s.r);
   U.stopIndex = () => { const L = U.STOPS[S.route]; let i = 0; for (let k = 1; k < L.length; k++) if (S.d >= depthOf(L[k])) i = k; return i; };
 
@@ -6161,7 +6162,8 @@ void main(){
   };
 
   /* ---------- scale bar: always the true physical scale of the picture ---------- */
-  const fmt = mm => mm >= 1 ? `${+mm.toPrecision(2)} mm` : mm >= 0.001 ? `${+(mm * 1000).toPrecision(2)} \u00b5m` : `${Math.round(mm * 1e6)} nm`;
+  const num = v => String(+v.toPrecision(2)).replace('.', ',');
+  const fmt = mm => mm >= 1 ? `${num(mm)} mm` : mm >= 0.001 ? `${num(mm * 1000)} \u00b5m` : `${Math.round(mm * 1e6)} nm`;
   let barLen = 0;
   const scaleBar = () => {
     const onRetina = S.route === 1 && A.fovMacro(S.d) < A.HAND.rim;
@@ -6292,7 +6294,7 @@ void main(){
   const fail = msg => { $('boot').className = 'fail'; $('bootmsg').textContent = msg; };
   try {
     const canvas = $('gl'), bar = document.querySelector('#load i');
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; fail('The graphics driver was reset. The eye comes back in a moment; if it does not, reload the page.'); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; fail("Il driver grafico è stato reimpostato. L'occhio tornerà tra un momento; in caso contrario, ricarica la pagina."); });
     canvas.addEventListener('webglcontextrestored', () => location.reload());
     await A.boot(canvas, k => { bar.style.width = (k * 100).toFixed(0) + '%'; });
     if (lost) return;
