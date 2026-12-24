@@ -5,7 +5,7 @@
 <!-- Occhio interattivo, di Mohammed Hashim (https://github.com/mhnoni/Interactive-eye). Licenza FUML 1.0, vedi il file LICENSE. Versione modificata: testi tradotti in italiano. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Occhio</title>
-<meta name="claude:search" content="Un primo piano interattivo e fotorealistico di un occhio umano, disegnato in tempo reale dalla scheda grafica. Segue il cursore, con un clic ammicca, con un clic destro cambia il colore dell'iride e con il tasto T piange: le lacrime si raccolgono sulla palpebra inferiore, traboccano e scorrono sulla pelle. La rotellina del mouse ingrandisce gradualmente dall'occhio intero fino alle singole cellule viventi: il tasto 1 entra nell'iride, il tasto 2 attraversa la pupilla fino alla retina.">
+<meta name="claude:search" content="Un primo piano interattivo e fotorealistico di un occhio umano, disegnato in tempo reale dalla scheda grafica. Segue il cursore, con un clic ammicca, con un clic destro cambia il colore dell'iride e con il tasto T piange: le lacrime si raccolgono sulla palpebra inferiore, traboccano e scorrono sulla pelle. La rotellina del mouse ingrandisce gradualmente dall'occhio intero fino alle singole cellule viventi: il tasto 1 entra nell'iride, il tasto 2 attraversa la pupilla fino alla retina, il tasto 3 mostra il cristallino in sezione ottica con accomodazione, presbiopia e cataratta.">
 <style>
   :root { --ink: 236 232 226; --accent: 143 230 223; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -53,7 +53,7 @@
 
   #tips { position: absolute; left: 50%; top: clamp(14px, 3vh, 30px); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; width: max-content; max-width: 94vw; margin: 0; padding: 0; list-style: none; color: rgb(var(--ink) / .86); }
   #tips b { font-weight: 600; color: rgb(var(--ink)); }
-  #tips > *, #tips::before { transition: opacity 1.4s ease; will-change: opacity; } #tips.off > *, #tips.veil.off::before { opacity: 0; }
+  #tips > *, #tips::before { transition: opacity 1.4s ease; will-change: opacity; } #tips:is(.off, .away) > *, #tips.veil:is(.off, .away)::before { opacity: 0; }
 
   #boot { position: fixed; inset: 0; display: grid; place-items: center; background: #050303; transition: opacity 1s ease; font-size: 13px; color: rgb(var(--ink) / .7); }
   #boot.off { opacity: 0; pointer-events: none; }
@@ -61,22 +61,57 @@
   #load { height: 2px; background: rgb(var(--ink) / .16); border-radius: 2px; overflow: hidden; } #load i { display: block; height: 100%; width: 0; background: rgb(var(--accent)); transition: width .25s ease; }
   #boot.fail div { width: min(46ch, 84vw); } #boot.fail #load { display: none; }
 
+  /* the slit lamp: controls and a small plan of the front of the eye on the left, names on the picture */
+  #lens { position: absolute; left: clamp(16px, 2.4vw, 40px); top: clamp(16px, 3.4vh, 36px); width: 21.5em; box-sizing: border-box; padding: 12px 14px 10px; border: 1px solid rgb(var(--ink) / .16); border-radius: 14px; background: rgb(12 9 8 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+  #lens.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s ease; }
+  #plan { display: block; width: 100%; height: auto; margin-bottom: 6px; overflow: visible; }
+  #plan text { font-size: 11.5px; fill: rgb(var(--ink)); } #plan .is { fill: rgb(var(--accent)); } #plan .lead { stroke: rgb(var(--ink) / .4); stroke-width: .7; fill: none; }
+  #lens .row { display: grid; grid-template-columns: 4.1em 1fr 7.6em; align-items: center; gap: 8px; min-height: 2em; }
+  #lens .row output { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: rgb(var(--ink)); }
+  #lens input[type="range"] { width: 100%; min-width: 0; margin: 0; height: 1.6em; accent-color: rgb(var(--accent)); cursor: pointer; }
+  #lSay { margin: 4px 0 8px; min-height: 4.35em; color: rgb(var(--ink) / .88); } #lSay b { font-weight: 600; color: rgb(var(--accent)); }
+  #lens fieldset { border: 0; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; } #lens legend { padding: 0; margin-bottom: 4px; }
+  #lens fieldset label { position: relative; cursor: pointer; } #lens fieldset input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  #lens fieldset span { display: block; padding: 3px 10px; border: 1px solid rgb(var(--ink) / .22); border-radius: 999px; transition: border-color .25s, background .25s; }
+  #lens fieldset label:hover span { border-color: rgb(var(--ink) / .45); } #lens fieldset input:checked + span { border-color: rgb(var(--accent) / .75); background: rgb(var(--accent) / .16); }
+  #lens fieldset input:focus-visible + span, #lens .row input:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  #lens .row.idle { opacity: .4; }
+  #lens .check { grid-template-columns: auto 1fr; cursor: pointer; } #lens .check input { accent-color: rgb(var(--accent)); margin: 0; }
+  #tags { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s ease; } #tags.on { opacity: 1; }
+  #tags text { font-size: 1em; fill: rgb(var(--ink)); paint-order: stroke; stroke: rgb(5 3 3 / .75); stroke-width: 3px; stroke-linejoin: round; } #tags path { stroke: rgb(var(--ink) / .55); stroke-width: 1; fill: none; } #tags circle { fill: rgb(var(--ink)); }
+  #tags .ill text { fill: rgb(var(--accent)); } #tags .ill path { stroke: rgb(var(--accent) / .7); } #tags .ill circle { fill: rgb(var(--accent)); }
+
   @media (prefers-reduced-motion: reduce) { .hud *, .hud *::before { transition: none !important; } }
   .touch, .late { display: none; } .framed .late { display: list-item; margin-right: -12px; }
   @media (pointer: coarse) { .mouse, .framed .late { display: none; } .touch { display: list-item; } }
-  @media (max-width: 720px) { #depth, #tips .key { display: none; } #where { max-width: 78vw; bottom: 74px; } #note { font-size: 1em; } }
-  @media (max-height: 520px) { #depth { display: none; } #note { display: none; } }
+  @media (max-width: 720px) { #depth, #tips .key { display: none; } #where { max-width: 78vw; bottom: 74px; } #note { font-size: 1em; }
+    #lens { left: 12px; right: 12px; top: 10px; width: auto; padding: 8px 12px; } #plan, #lens .check, #tags { display: none; } #lSay { min-height: 2.9em; margin: 2px 0 6px; } #lens legend { display: none; } #keys { gap: 6px; } #keys button { padding-right: 11px; } }
+  @media (max-height: 700px) and (min-width: 721px) { #lens { font-size: 12px; padding: 8px 12px 6px; } #plan { width: 86%; } }
+  @media (max-height: 520px) { #plan, #depth { display: none; } #note { display: none; } }
 </style>
 </head>
 <body>
-<canvas id="gl" role="img" aria-label="Primo piano di un occhio umano che segue il cursore. Usa la rotellina o i tasti freccia per lo zoom, fai clic o premi la barra spaziatrice per ammiccare, fai clic destro o premi C per cambiare colore, premi T per farlo piangere."></canvas>
+<canvas id="gl" role="img" aria-label="Primo piano di un occhio umano che segue il cursore. Usa la rotellina o i tasti freccia per lo zoom, fai clic o premi la barra spaziatrice per ammiccare, fai clic destro o premi C per cambiare colore, premi T per farlo piangere, premi 3 per vedere il cristallino alla lampada a fessura."></canvas>
 
 <div class="hud" id="hud">
   <ul id="tips" class="veil">
     <li class="mouse"><b>Rotellina</b> per lo zoom</li><li class="mouse"><b>Clic</b> per ammiccare</li><li class="mouse"><b>Clic destro</b> per cambiare colore</li>
     <li class="touch"><b>Pizzica</b> per lo zoom</li><li class="touch"><b>Tocca</b> per ammiccare</li><li class="touch"><b>Tieni premuto</b> per cambiare colore</li>
-    <li class="mouse key late">Dopo un clic:</li><li class="mouse key"><b>1</b> iride</li><li class="mouse key"><b>2</b> pupilla</li><li class="mouse key"><b>T</b> lacrime</li>
+    <li class="mouse key late">Dopo un clic:</li><li class="mouse key"><b>1</b> iride</li><li class="mouse key"><b>2</b> pupilla</li><li class="mouse key"><b>3</b> cristallino</li><li class="mouse key"><b>T</b> lacrime</li>
   </ul>
+  <svg id="tags" aria-hidden="true"></svg>
+  <section id="lens" aria-label="Cristallino: età, accomodazione e cataratta" inert>
+    <svg id="plan" viewBox="0 0 270 172" role="img" aria-label="Schema del segmento anteriore: muscolo ciliare, zonula di Zinn e cristallino"></svg>
+    <label class="row"><span>Età</span><input type="range" id="lAge" min="20" max="70" step="1" value="30"><output id="lAgeV"></output></label>
+    <label class="row"><span>Oggetto</span><input type="range" id="lNear" min="0" max="10" step="0.25" value="0"><output id="lNearV"></output></label>
+    <p id="lSay" aria-live="polite"></p>
+    <fieldset><legend>Cataratta</legend>
+      <label><input type="radio" name="cat" value="none" checked><span>Nessuna</span></label><label><input type="radio" name="cat" value="nuclear"><span>Nucleare</span></label>
+      <label><input type="radio" name="cat" value="cortical"><span>Corticale</span></label><label><input type="radio" name="cat" value="psc"><span>Sottocaps. posteriore</span></label>
+    </fieldset>
+    <label class="row" id="lGradeRow"><span>Entità</span><input type="range" id="lGrade" min="0" max="100" step="1" value="60"><output id="lGradeV"></output></label>
+    <label class="row check"><input type="checkbox" id="lTags" checked><span>Mostra i nomi delle strutture</span></label>
+  </section>
   <div id="where" class="veil">
     <h1 id="title" aria-live="polite"></h1>
     <p id="note" aria-live="polite"></p>
@@ -86,6 +121,7 @@
   <div id="keys">
     <button type="button" id="k1" aria-pressed="true"><kbd>1</kbd>Iride</button>
     <button type="button" id="k2" aria-pressed="false"><kbd>2</kbd>Pupilla</button>
+    <button type="button" id="k3" aria-pressed="false"><kbd>3</kbd>Cristallino</button>
   </div>
 </div>
 
@@ -97,7 +133,7 @@
      lids, skin      eyelids, their edges, the skin around them         app              the zoom map: which scene is drawn at which depth
      iris, globe     the iris; cornea, white, tear film, reflections    motion           gaze, blink, pupil, zoom, colors
      lashes, tears   lashes and brow; crying                            ui, main         input and captions; start-up and frame loop
-     face            the whole eye put together -->
+     face            the whole eye put together                         slit            the lens in optical section: ageing, accommodation, cataract -->
 <script>
 /* =====================================================================================
    CORE - tiny WebGL2 toolkit shared by every module.
@@ -5758,6 +5794,158 @@ void main(){
 </script>
 <script>
 /* =====================================================================================
+   SLIT - key 3: the crystalline lens in optical section, as at the slit lamp.
+   A thin sheet of light enters from the left and is seen from the front. Every pixel meets the sheet at one depth,
+   so the picture is the light scattered there: cornea, lens capsule, cortex, nucleus, and whatever clouds them.
+
+   Lengths in mm. z = depth behind the front of the cornea. The shape of the lens follows measurements in living eyes:
+     radii, thickness, chamber depth   Dubbelman et al. 2001, 2005 (Scheimpflug, 16 to 65 years)
+     growth of cortex and nucleus      Dubbelman et al. 2003
+     equator and ciliary ring          Richdale et al. 2013 (MRI): -0.075 and -0.105 mm per dioptre
+     amplitude of accommodation        Hofstetter, mean: 18.5 - 0.3 x age
+   Brightness and clouding are drawn by eye. They illustrate; they are no grading scale.
+   ===================================================================================== */
+(() => {
+  const E = EYE, M = E.modules.slit = {};
+  const { clamp, mix, smooth } = E;
+
+  /* ---------- state: what the panel asks for, and what the eye has made of it so far ---------- */
+  M.want = { age: 30, near: 0, type: 'none', grade: 0.6 };                      // near: vergence of the object, dioptres (0 = far away)
+  const L = M.now = { k: 0, age: 30, acc: 0, effort: 0, cat: [0, 0, 0], x: 0, aim: 0 };      // k: how far the room has gone dark; acc: dioptres reached; effort: dioptres the ciliary muscle works for; x: where the slit crosses the middle of the lens
+  M.off = [0, 0]; M.fit = 0;                                                   // set by ui.js: how far the eye steps aside for the panel (fraction of the view height), and how much room it has (px)
+
+  /* ---------- biometry ---------- */
+  M.amplitude = age => Math.max(0, 18.5 - 0.3 * age);
+  const KA = -4, KP = -3;                                                       // both surfaces flatten towards the edge
+  const sag = (r2, R, K) => r2 / (R * (1 + Math.sqrt(Math.max(1 - (1 + K) * r2 / (R * R), 0))));
+  M.shape = (age, D) => {
+    const front = 3.87 - 0.010 * age - D * (0.048 - 0.0004 * age), T = 2.93 + 0.0236 * age + D * (0.058 - 0.0005 * age);
+    const ra = 1 / (1 / (12.7 - 0.058 * age) + 0.0077 * D), rp = 1 / (1 / (5.9 - 0.013 * age) + 0.0043 * D);
+    const cortex = 0.83 + 0.02065 * age, core = T - cortex;     // with age mostly the cortex grows, in accommodation only the nucleus gets thicker
+    const cf = 0.66 + 0.0124 * (age - 20), zc = front + cf + core / 2;            // the cortex in front grows 1.5 times as fast as the one behind
+    return { front, T, back: front + T, ra, rp, zc, core, re: 4.6 - 0.0375 * D };
+  };
+  M.ringRadius = effort => 6.3 - 0.0525 * effort;                               // inner edge of the ciliary muscle
+
+  /* ---------- time ---------- */
+  M.on = () => E.app.S.route === 2 && E.motion.wantRoute === 2 && E.app.S.d > 0.3;
+  M.step = dt => {
+    const w = M.want, S = E.app.S, go = (a, b, tau) => a + (b - a) * (1 - Math.exp(-dt / tau));
+    if (L.k === 0) L.x = L.aim = 0;
+    L.k = clamp(L.k + (M.on() ? dt / 0.9 : -dt / 0.45));
+    L.age = go(L.age, w.age, 0.12);
+    const can = Math.min(w.near, M.amplitude(w.age)), effort = Math.min(w.near, 8);
+    L.effort = go(L.effort, effort, 0.22); L.acc = go(L.acc, can, 0.32);          // the lens follows the muscle
+    ['nuclear', 'cortical', 'psc'].forEach((t, i) => { L.cat[i] = go(L.cat[i], w.type === t ? (i ? 0.25 + 0.75 * w.grade : 0.08 + 0.92 * w.grade) : 0, 0.25); });
+    L.x = go(L.x, L.aim, 0.09);
+  };
+  /** The slit goes where the cursor points: x in mm from the middle of the pupil. */
+  M.aim = x => { L.aim = clamp(x, -2.3, 2.3); };
+
+  /* ---------- the sheet of light ---------- */
+  const TAN = 0.70, WIDE = 0.13;                                                // it lies about 35 degrees off the line of sight inside the eye; width of the beam, mm
+  M.x0 = G => L.x - TAN * (G.front + G.T / 2);                                  // where it would cross z = 0
+  /** Point of the section at height y and depth z(r2), mm from the middle of the pupil */
+  M.at = (G, y, f) => { const x0 = M.x0(G); let z = f(y * y); for (let i = 0; i < 6; i++) { const x = x0 + TAN * z; z = mix(z, f(x * x + y * y), 0.8); } return [x0 + TAN * z, y]; };
+  M.depth = {
+    cornea: () => r2 => sag(r2, 7.8, -0.2) + 0.28,
+    chamber: G => r2 => (sag(r2, 7.8, -0.2) + 0.55 + G.front + sag(r2, G.ra, KA)) / 2,
+    front: G => r2 => G.front + sag(r2, G.ra, KA),
+    cortexA: G => r2 => { const f = G.front + sag(r2, G.ra, KA), n = G.zc - G.core / 2 * Math.sqrt(Math.max(1 - r2 / 11.6, 0)); return (f + n) / 2; },
+    nucleus: G => () => G.zc + G.core * 0.24,
+    cortexP: G => r2 => { const b = G.back - sag(r2, G.rp, KP), n = G.zc + G.core / 2 * Math.sqrt(Math.max(1 - r2 / 11.6, 0)); return (b + n) / 2; },
+    back: G => r2 => G.back - sag(r2, G.rp, KP),
+  };
+
+  M.init = () => {
+    M.pSlit = E.fsProgram('slit.section', `
+uniform sampler2D uEye; uniform vec2 uView, uCtr, uCon; uniform float uK, uOpen, uRp, uX0, uTan, uWide, uAge, uFp;
+uniform vec4 uLens, uCore; uniform vec3 uCat; out vec4 o;             // uLens: front, back, radius in front, radius behind;  uCore: middle, half its thickness, radius of its equator;  uCat: nuclear, cortical, posterior subcapsular
+float sag(float r2, float R, float K){ return r2/(R*(1.+sqrt(max(1.-(1.+K)*r2/(R*R), 0.)))); }
+float line(float d, float w){ return exp(-sq(d/w)); }
+
+// Cortical clouding: wedges that start at the equator and point to the middle, each as long as chance and grade allow
+float wedges(vec2 p, float seed, float grade){
+  if(grade < .01) return 0.;
+  float r = length(p), th = atan(p.y, p.x)/TAU + .5, m = 0.; p += .10*vec2(gnoise(p*2.3+seed), gnoise(p*2.3+seed+31.));
+  for(int k=0;k<2;k++){ float n = k==0 ? 13. : 22., a = th*n + seed + .22*gnoise(vec2(r*1.7, th*n*.7)+seed), id = floor(a), f = abs(a-id-.5); vec2 h = hash22(vec2(mod(id, n), seed*7.+float(k)));
+    float tip = mix(3.9, .9+2.1*h.x, grade), w = (k==0 ? .46 : .30)*sat((r-tip)/(4.5-tip))*(.55+.6*h.y);
+    m = max(m, smoothstep(-.02, .09, w - f + .05*gnoise(p*9.+seed))*step(h.y, .30+.65*grade)*smoothstep(tip, tip+.25, r)); }
+  return m*(.72+.28*vnoise(vec2(th*260., r*2.2))); }
+// Posterior subcapsular clouding: a grainy plaque with small bubbles, near the pole
+float plaque(vec2 p, float grade){
+  if(grade < .01) return 0.;
+  float r = length(p-vec2(.10,-.06)), R = mix(.35, 2.15, grade)*(1.+.22*gnoise(p*1.3+4.)+.10*gnoise(p*4.1)); vec4 w = worley(p*5.5);
+  float grain = .72+.34*gnoise(p*7.3)+.22*gnoise(p*16.+3.), hole = smoothstep(.08,.26,w.x+.12*w.z);
+  return smoothstep(R, R*.62, r)*grain*mix(.45, 1., hole) + .30*smoothstep(R*1.35, R*.8, r)*smoothstep(.15,.60,gnoise(p*9.+8.)); }
+
+// Light scattered back at a point of the lens. front.x / back.x: distance to the two surfaces
+vec3 tissue(vec3 p, float df, float db, out float inCore){
+  float r = length(p.xy), dz = p.z-uCore.x, a = uCore.y, q = length(vec2(dz/a, r/uCore.z)), old = sat((uAge-20.)/50.);
+  float dn = max(q-1., 0.)*q/max(length(vec2(dz/(a*a), r/(uCore.z*uCore.z))), 1e-3), dc = min(df, db); bool ahead = df < db;
+  inCore = smoothstep(1.05, .90, q);
+  float grain = .90+.40*(vnoise(vec2(atan(p.y,p.x)*26., dc*46.))*vnoise(p.xy*7.+dc*13.)-.25)*smoothstep(.2,1.8,r);
+  // cortex: bright capsule, thin clear zone, first bright band, broad clear zone that widens with age, second bright band
+  float cap = 1.35*line(dc, max(.020, uFp*.9)), cor = .13 + .40*line(dc-.150, .040) - .10*line(dc-.070, .030) + mix(.20,.34,old)*line(dn-.20, .085) + .10*smoothstep(.30,.0,dn);
+  // nucleus: shells of older and older fibres round a dark gap in the middle
+  float nuc = mix(.17,.33,old) + .15*line(q-.93, .06) + mix(.24,.30,old)*line(q-.62, .11) + .10*line(q-.36, .07); nuc *= 1.-.72*line(dz, .13)*smoothstep(2.5,.8,r);
+  float th = atan(p.x, p.y) + (dz < 0. ? 0. : PI/3.), arm = abs(mod(th, TAU/3.)-PI/3.)*r; nuc += .28*line(arm, .07)*line(q-.62, .10)*smoothstep(1.9,1.2,r);      // the Y sutures: upright in front, inverted behind
+  vec3 blue = vec3(.74,.90,1.06), warm = mix(vec3(.90,.95,.84), vec3(1.10,.90,.46), old*.85);
+  vec3 c = blue*(cor*(1.-inCore)*(ahead ? 1. : .86)*grain + cap*(ahead ? 1. : .80)) + warm*nuc*inCore*grain;
+  // nuclear clouding: milky and yellow at first, amber to brown when it is dense
+  float n = uCat.x; if(n > .01){ vec3 tint = mix(vec3(1.10,.88,.42), vec3(.86,.40,.10), smoothstep(.45,1.,n)); c = mix(c, tint*(.50+.62*n)*(.88+.24*vnoise(p.xy*3.+p.z*5.)+.10*line(q-.62,.12)), smoothstep(1.16,.72,q)*sat(n*1.25)); }
+  if(uCat.y > .01){ float in1 = smoothstep(.05,.11,dc)*smoothstep(.62,.40,dc)*(1.-inCore); c += vec3(1.02,1.05,1.05)*1.25*wedges(p.xy, ahead ? 2. : 9., uCat.y)*in1; }
+  if(uCat.z > .01) c += vec3(1.10,1.06,.96)*2.5*plaque(p.xy, uCat.z)*smoothstep(.0,.03,db)*smoothstep(.24,.11,db);
+  return c; }
+
+void main(){
+  vec4 eye = texture(uEye, vUv); vec2 p = (vUv-.5)*uView - uCtr; float r2 = dot(p,p), r = sqrt(r2);
+  float hole = eye.a*smoothstep(uRp+uFp, uRp-uFp, r), tall = smoothstep(4.9, 4.2, abs(p.y));
+  vec3 lit = vec3(0.), beam = vec3(1.02,1.02,.98)*1.25; const int N = 8;
+  float zi = uLens.x+sag(uRp*uRp, uLens.z, uCon.x)-.10;                              // the plane of the iris
+  float jit = .35+.3*hash21(gl_FragCoord.xy), spec = exp(-sq((uX0+3.35)/.75))*smoothstep(1.0,.75,abs(p.y-.3));      // spec: the mirror image of the slit, where the cornea happens to face halfway between lamp and observer
+  for(int i=0;i<N;i++){
+    float off = ((float(i)+jit)/float(N)-.5)*uWide, z = (p.x-uX0-off)/uTan; vec3 q = vec3(p, z), c = vec3(0.);
+    float dc = z-sag(r2, 7.8, -.2), thick = .55+.010*r2, df = z-uLens.x-sag(r2, uLens.z, uCon.x), db = uLens.y-sag(r2, uLens.w, uCon.y)-z;
+    if(dc > -.03 && dc < thick+.03 && r < 5.9) c += vec3(.72,.88,1.05)*(.095*smoothstep(-.01,.02,dc)*smoothstep(thick+.01,thick-.02,dc)*(.85+.3*vnoise(p*14.+z*9.)) + .80*line(dc,.026) + .26*line(dc-thick,.024)) + 2.6*spec*vec3(line(dc,.045));
+    else if(dc > 0. && df < 0.) c += vec3(.55,.75,1.)*.0045*hole;                                            // aqueous: nearly nothing
+    float in0 = smoothstep(uRp+.02, uRp-.05, length(vec2(p.x-uTan*(z-zi), p.y)));                             // the iris cuts the beam on its way in ...
+    if(hole*in0 > 0.){                                                                                       // ... and the view on the way out
+      if(df > -.05 && db > -.05){ float core; vec3 s = tissue(q, max(df,0.), max(db,0.), core)*smoothstep(-.03,.0,df)*smoothstep(-.03,.0,db);
+        float a = uCore.y*sqrt(max(1.-r2/sq(uCore.z), 0.)), through = clamp(z-uCore.x+a, 0., 2.*a);            // light and view both pass the nucleus: what lies behind it looks darker and yellower
+        float old = sat((uAge-20.)/50.); s *= exp(-through*(vec3(.05,.08,.16)*(.5+old) + uCat.x*vec3(.22,.40,.80)));
+        s *= exp(-.10*df)*(1.-.55*uCat.y*wedges(vec2(p.x-uTan*(z-uLens.x), p.y), 2., uCat.y)*step(.5, df)); c += s*hole*in0; }
+      else if(db < 0.) c += vec3(.50,.72,1.)*(.010+.030*smoothstep(.55,.85,vnoise(p*vec2(3.,1.2)+z)))*exp(db*.55)*exp(-uCat.x*2.2)*hole*in0;      // front of the vitreous
+    }
+    lit += c*beam*tall/float(N);
+  }
+  // the room is dark; where the sheet falls on the iris, it shows its colours
+  float band = smoothstep(uWide*.5+.05, uWide*.5-.03, abs(p.x-uX0-uTan*zi))*smoothstep(uRp-.03, uRp+.05, r)*smoothstep(6.2, 5.6, r)*tall;
+  vec3 room = eye.rgb*(.13 + 2.1*band);
+  // the faint glow the sheet spreads inside the lens lets clouded parts show in face view as well
+  float near = .30+.70*exp(-sq((p.x-uX0-uTan*uCore.x)/1.5)), haze = hole*near; vec3 face = vec3(.45,.62,.85)*.006;
+  face += mix(vec3(1.,.78,.34), vec3(.72,.30,.07), smoothstep(.45,1.,uCat.x))*.060*uCat.x*smoothstep(uCore.z, uCore.z*.55, r);
+  if(uCat.y > .01) face += vec3(.85,.92,1.)*(.17*wedges(p, 2., uCat.y) + .06*wedges(p, 9., uCat.y));
+  if(uCat.z > .01) face += vec3(1.,.95,.84)*.13*plaque(p, uCat.z);
+  vec3 slit = room + (lit + face*haze)*uOpen;
+  o = vec4(mix(eye.rgb, slit, uK), eye.a);
+}`);
+  };
+
+  /** Lays the dark room and the slit over the finished picture of the eye. */
+  M.draw = (S, src, dst) => {
+    const G = M.shape(L.age, L.acc), c = E.app.pupilOnScreen();
+    E.pass(M.pSlit, dst, {
+      uEye: src, uView: [S.fovX, S.fovY], uCtr: c, uCon: [KA, KP], uK: smooth(0, 1, L.k), uOpen: 1 - smooth(0.05, 0.45, S.blink), uRp: S.pupil, uX0: M.x0(G), uTan: TAN, uWide: WIDE, uAge: L.age, uFp: S.fovY / dst.h,
+      uLens: [G.front, G.back, G.ra, G.rp], uCore: [G.zc, G.core / 2, 3.4, 0], uCat: L.cat,
+    });
+    return dst;
+  };
+})();
+
+</script>
+<script>
+/* =====================================================================================
    APP - state, the zoom map, camera path, and the compositor that blends one scene into the next
    ===================================================================================== */
 (() => {
@@ -5775,7 +5963,9 @@ void main(){
   /** Retina view centre, mm from the fovea. It starts on the fovea and glides to the landing spot, where cones and rods sit side by side. */
   A.LAND = [-1.15, -0.45];
   A.retCenter = f => { const k = 1 - smooth(Math.log(0.75), Math.log(8), Math.log(f)); return [A.LAND[0] * k, A.LAND[1] * k]; };
-  A.maxDepth = [A.dForFov(0.0105), A.dForRetina(0.0115)];
+  A.maxDepth = [A.dForFov(0.0105), A.dForRetina(0.0115), A.dForFov(4.4)];
+  /** Key 3 comes to rest where the wide open pupil just fits into the room beside the panel. */
+  A.dLens = () => { const c = E.canvas; return clamp(A.dForFov(8.8 * FOV0 / (A.mmPerPx0(c.clientWidth, c.clientHeight) * (E.modules.slit.fit || c.clientHeight))), 0.36, 1.6); };
   A.HAND = {                            // cross-fades, in mm of the stage that fades
     micro: [1.38, 0.62],                // iris maps -> 3D tissue
     pupil: [15, 4.2],                   // pupil interior lights up (macro fov)
@@ -5787,7 +5977,7 @@ void main(){
   /* ---------- state ---------- */
   const S = A.S = {
     t: 0, dt: 0.016, w: 1, h: 1, aspect: 1.6,
-    route: 0, routeMix: 0,              // 0 = iris (key 1), 1 = pupil (key 2)
+    route: 0, routeMix: 0,              // 0 = iris (key 1), 1 = pupil (key 2), 2 = lens at the slit lamp (key 3); routeMix: 0 over the iris .. 1 over the pupil
     d: 0, dTarget: 0, dVel: 0,
     fovX: 1, fovY: 1, fov: 1,           // of the stage being rendered, mm
     center: [0, 0],                     // macro view centre, mm
@@ -5798,6 +5988,7 @@ void main(){
     lidU: 1, lidL: 0,                   // upper lid: 1 = resting open, 0 = closed; lower lid: mm it is raised
     blink: 0,                           // 0 open .. 1 closed
     pupil: E.EYE.Rp0,                   // radius, mm
+    lensK: 0,                           // 0 = the eye in daylight .. 1 = dark room and slit lamp
     panK: 0,                            // mm of view height for the macro stage (pan is a fraction of it)
     pulse: 0,                           // 0..1 blood pressure wave
     pal: { uPalA: E.PALETTES[0].lin, uPalB: E.PALETTES[0].lin, uPalMix: 0, uMel: [E.PALETTES[0].mel, E.PALETTES[0].mel] },
@@ -5817,13 +6008,14 @@ void main(){
   };
   A.weights = d => {
     const f = A.fovMacro(d), r = A.fovRetina(d), H = A.HAND;
-    return S.route === 0
+    return S.route === 2 ? { micro: 0, inside: 0, mosaic: 0 } : S.route === 0
       ? { micro: lw(f, H.micro[0], H.micro[1]) }
       : { inside: lw(f, H.pupil[0], H.pupil[1]), mosaic: lw(r, H.mosaic[0], H.mosaic[1]) };
   };
   A.draw = () => {
     const T = E.post.t, d = S.d, w = A.weights(d); let out, inner = 0, fringe = 1;         // inner: up close a lid is no longer skin but darkness, 0..1
-    if (S.route === 0) {
+    if (S.route === 2) out = runStage('macro', A.fovMacro(d), T.a, T.a2);
+    else if (S.route === 0) {
       let a = null, b = null;
       if (w.micro < 1) a = runStage('macro', A.fovMacro(d), T.a, T.a2);
       if (w.micro > 0) b = runStage('micro', A.fovMacro(d), T.b, T.b2);
@@ -5851,6 +6043,7 @@ void main(){
       const lens = E.modules.fundus && E.modules.fundus.lens;              // glints of the clear lens as we pass through it
       if (lens) { setView(f); lens(E, S, out); }
     }
+    if (S.lensK > 0 && A.fovMacro(d) > A.HAND.macroOut[1]) { setView(A.fovMacro(d)); out = E.modules.slit.draw(S, out, T.b2); }       // the light goes off, the slit lamp on
     E.time('present', () => E.post.present(out, { t: S.t, lid: S.blink, dark: inner, fade: S.fade ?? 1, fringe }));
   };
 
@@ -5889,18 +6082,20 @@ void main(){
     // Up to a medium close-up the camera re-centres a beat after the eye has jumped; closer in it is locked to the tissue.
     const goal = [mix(p[0], c0[0], k), mix(p[1], c0[1], k)], tau = 0.42 * (1 - smooth(1.0, 2.3, S.d)), q = A.frozen || tau < 0.01 ? 1 : 1 - Math.exp(-S.dt / tau);
     A.cam = A.cam || goal; A.cam = [mix(A.cam[0], goal[0], q), mix(A.cam[1], goal[1], q)];
-    S.center = [A.cam[0] + S.pan[0] * S.panK + A.lean.side * A.lean.look, A.cam[1] + S.pan[1] * S.panK - A.lean.down];
+    const off = E.modules.slit.off, aside = smooth(0, 1, S.lensK) * S.panK;                                                          // makes room for the panel
+    S.center = [A.cam[0] + S.pan[0] * S.panK + A.lean.side * A.lean.look - off[0] * aside, A.cam[1] + S.pan[1] * S.panK - A.lean.down - off[1] * aside];
   };
 
   /** Lids ride with vertical gaze (upper lid almost degree for degree); a blink closes them and slides the lower lid towards the nose. */
+  const LIFT = 0.10;                                                                  // at the slit lamp the eye is held wide open
   A.poseLids = () => {
     const y = S.gaze[0], p = S.gaze[1], b = S.blink;
     S.lidPitchU = p * (p < 0 ? 1.05 : 0.88); S.lidPitchL = p * (p < 0 ? 0.70 : 0.55);
     const { tight, quiver } = E.tears;                                                // crying: the lids narrow, and the lower one trembles
-    S.lidU = (1 - b) * (1 - 0.07 * tight); S.lidL = b * 0.9 + (0.40 * tight + quiver) * (1 - b); S.lidShift = b * 2.3; S.lidPeak = Math.sin(y) * 3.2;
+    S.lidU = (1 - b) * (1 - 0.07 * tight + LIFT * S.lensK); S.lidL = b * 0.9 + (0.40 * tight + quiver) * (1 - b); S.lidShift = b * 2.3; S.lidPeak = Math.sin(y) * 3.2;
     // Diving through the cornea, its magnification fades away. In step with the width of the view, so that the tissue glides by at an even pace.
-    const lens = clamp((A.fovMacro(S.d) - 1.5) / 7.2); S.corneaN = 1 + 0.336 * mix(lens, lens * lens * (3 - 2 * lens), 0.6); 
-    S.reflK = 1 - mix(smooth(1.5, 2.7, S.d), smooth(1.25, 1.75, S.d), S.routeMix);      // reflections on the cornea stay behind, on the way through the pupil sooner
+    const lens = clamp((A.fovMacro(S.d) - 1.5) / 7.2); S.corneaN = 1 + 0.336 * mix(lens, lens * lens * (3 - 2 * lens), 0.6) * (1 - S.lensK);
+    S.reflK = 1 - mix(smooth(1.5, 2.7, S.d), smooth(1.25, 1.75, S.d), S.routeMix); S.reflK *= 1 - S.lensK;      // reflections on the cornea stay behind, on the way through the pupil sooner
     if (S.route === 0 ? A.weights(S.d).micro < 1 : A.fovMacro(S.d) > A.HAND.macroOut[1]) E.lids.update(S);      // deep inside no lid is drawn
   };
 
@@ -5931,11 +6126,11 @@ void main(){
   /** Draw every part of the journey once behind the loading screen, so the graphics driver finishes its own preparations there and nothing stutters later. */
   A.rehearse = async onProgress => {
     E.tears.cry(); for (let i = 0; i < 45; i++) E.tears.step(0.1, S);          // the first picture has tears in it
-    const keep = [S.route, S.routeMix, S.d], stops = [[0, 2, 3.65, 4.6, 5.8, 7, 8.1].map(d => [0, d]), [1.6, 2.1, 2.6, ...[6.5, 2.4, 0.72, 0.36, 0.18, 0.09, 0.0122].map(A.dForRetina)].map(d => [1, d])].flat(); let i = 0;
+    const keep = [S.route, S.routeMix, S.d], stops = [[0, 2, 3.65, 4.6, 5.8, 7, 8.1].map(d => [0, d]), [1.6, 2.1, 2.6, ...[6.5, 2.4, 0.72, 0.36, 0.18, 0.09, 0.0122].map(A.dForRetina)].map(d => [1, d]), [[2, 0.9]]].flat(); let i = 0;
     for (const [route, d] of stops) {
-      S.route = S.routeMix = route; S.d = d; A.poseLids(); A.updateView(); A.draw(); E.gl.getError(); if (!i) E.tears.reset(); onProgress(++i / stops.length); await E.tick();   // getError waits for the graphics process, so the bar tells the truth
+      S.route = route; S.routeMix = Math.min(route, 1); S.lensK = route === 2 ? 1 : 0; S.d = d; A.poseLids(); A.updateView(); A.draw(); E.gl.getError(); if (!i) E.tears.reset(); onProgress(++i / stops.length); await E.tick();   // getError waits for the graphics process, so the bar tells the truth
     }
-    [S.route, S.routeMix, S.d] = keep; A.cam = null;
+    [S.route, S.routeMix, S.d] = keep; S.lensK = 0; A.cam = null;
   };
 
 })();
@@ -5971,7 +6166,7 @@ void main(){
     yaw = softLimit(yaw, 33, 33); pit = softLimit(pit, 25, 21);
     if (I.inside) G.idle = [yaw, pit]; else { yaw = G.idle[0]; pit = G.idle[1]; }
     const g = Math.exp(-0.95 * S.d) * (1 - smooth(1.9, 3.0, S.d));          // the closer we get, the steadier it holds
-    return [yaw * g, pit * g];
+    return [yaw * g * (1 - S.lensK), pit * g * (1 - S.lensK)];                                   // at the slit lamp the patient looks straight ahead
   };
 
   Mo.gaze = dt => {
@@ -6041,7 +6236,7 @@ void main(){
     const sb = S.t - P.blinkEnd, squeeze = 0.075 * (-surge(sb, 0.844, 7.34) + 0.32 * surge(sb, 2.57, 14.4));
     const inside = S.routeMix * smooth(0.5, 2.0, S.d);                          // on the way in, the pupil opens wide
     const base = mix(E.EYE.Rp0 - 0.12 * (1 - near), 3.45, inside), k = 1 - near * (1 - S.routeMix);
-    const goal = clamp(base + k * (dark * 0.9 + hip + squeeze + P.react * 0.5 - 0.10 * clamp(Math.hypot(G.p[0], G.p[1]) / 30)), 1.3, 3.8);
+    const goal = clamp(base + k * (dark * 0.9 + hip + squeeze + P.react * 0.5 - 0.10 * clamp(Math.hypot(G.p[0], G.p[1]) / 30)) * (1 - S.lensK) + (3.8 - base) * S.lensK, 1.3, 3.8);      // for the slit lamp the pupil is dilated
     const w = goal < P.r ? 9 : 2.6 + 3 * inside;
     P.v += (w * w * (goal - P.r) - 2 * w * P.v) * dt; P.r += P.v * dt; S.pupil = P.r;
   };
@@ -6061,7 +6256,7 @@ void main(){
   };
   const SHARED = 1.02, LEAVE = 1.7;                                              // further out than SHARED both routes show the same picture; from LEAVE on the view glides over to the other route
   Mo.go = route => {
-    const arrive = route === 0 ? A.dForFov(8.6) : A.dForFov(9.4); tearsDue = false;
+    const arrive = route === 0 ? A.dForFov(8.6) : route === 1 ? A.dForFov(9.4) : A.dLens(); tearsDue = false;
     if (route === S.route && !Z.travel) { if (S.dTarget < arrive - 0.05) Z.travel = { phase: 'in', to: arrive }; return; }
     if (Z.travel && Z.travel.phase === 'out') {
       if (route === S.route) Z.travel = { phase: 'in', to: S.d > LEAVE ? Math.max(Z.travel.from, arrive) : arrive };      // changed your mind: back to where you were, or when nearly out, to the usual place
@@ -6086,9 +6281,10 @@ void main(){
     S.d = clamp(v === nv ? goal + nx : S.d + v * dt, 0, A.maxDepth[S.route]); S.dVel = v;
     // On the way out the view stays above the place it leaves; it glides over to the other one when both are in the picture.
     const side = T && T.phase === 'out' && S.d > LEAVE ? S.route : Mo.wantRoute;
-    S.routeMix += (side - S.routeMix) * (1 - Math.exp(-dt * 5)); if (Math.abs(S.routeMix - side) < 1e-4) S.routeMix = side;
+    const over = Math.min(side, 1); S.routeMix += (over - S.routeMix) * (1 - Math.exp(-dt * 5)); if (Math.abs(S.routeMix - over) < 1e-4) S.routeMix = over;
     const k = smooth(1.5, 3.1, S.d), q = 1 - Math.exp(-dt / 0.28), px = I.inside ? I.x : 0, py = I.inside ? I.y : 0;
-    S.pan[0] += (px * 0.17 * S.aspect * k - S.pan[0]) * q; S.pan[1] += (py * 0.17 * k - S.pan[1]) * q;
+    const far = S.route === 2 ? 0.75 * smooth(0, 0.7, S.d - A.dLens() - 0.05) : 0;            // the lens close up: the cursor reaches every part of it
+    S.pan[0] += ((S.route === 2 ? I.x * far : px * 0.17 * S.aspect * k) - S.pan[0]) * q; S.pan[1] += ((S.route === 2 ? I.y * far : py * 0.17 * k) - S.pan[1]) * q;
     S.mouse[0] += (px - S.mouse[0]) * q; S.mouse[1] += (py - S.mouse[1]) * q;    // inside the eye the light follows the cursor
   };
 
@@ -6111,7 +6307,13 @@ void main(){
   Mo.heart = () => { const x = (S.t * 1.08) % 1; S.pulse = Math.exp(-sq((x - 0.12) / 0.07)) + 0.38 * Math.exp(-sq((x - 0.38) / 0.10)); };
   const sq = x => x * x;
 
-  Mo.step = dt => { Mo.zoom(dt); Mo.blink(dt); Mo.gaze(dt); Mo.pupil(dt); Mo.colour(dt); Mo.heart(); cry(dt); A.poseLids(); };
+  /* ---------- slit lamp ---------- */
+  const slit = dt => {
+    const M = E.modules.slit; if (I.inside && I.still < 0.05 && S.lensK > 0.3) { const c = A.pupilOnScreen(); M.aim(I.x * S.fovX / 2 - c[0]); }
+    M.step(dt); S.lensK = smooth(0, 1, M.now.k);
+  };
+
+  Mo.step = dt => { Mo.zoom(dt); slit(dt); Mo.blink(dt); Mo.gaze(dt); Mo.pupil(dt); Mo.colour(dt); Mo.heart(); cry(dt); A.poseLids(); };
 })();
 
 </script>
@@ -6146,7 +6348,17 @@ void main(){
       { r: 0.06,  name: "Tra le cellule", note: "Le estremità poggiano sull'epitelio pigmentato retinico (in rosa), che le nutre e assorbe la luce diffusa." },
       { r: 0.021, name: "Dove si cattura la luce", note: "Fitti mitocondri forniscono energia a una pila di dischi sottili. La luce assorbita lì avvia un segnale nervoso." },
     ],
+    [
+      { m: 99,    name: "Occhio",            note: "Segue il cursore." },
+      { m: 24,    name: "Cristallino",       note: "Sezione ottica, come alla lampada a fessura: una lama di luce entra di lato e attraversa cornea e cristallino. Spostala con il mouse o con il dito." },
+      { m: 9,     name: "Zone di discontinuità", note: "Bande chiare e scure tra corteccia e nucleo. Il cristallino cresce per tutta la vita: le fibre più giovani sono all'esterno, le più vecchie al centro." },
+    ],
   ];
+  const CATARACT = {                                                              // the caption while the panel shows a cataract
+    nuclear: { name: "Cataratta nucleare", note: "Il nucleo si opacizza e ingiallisce, poi diventa bruno. Peggiora la visione da lontano; all'inizio può comparire una miopizzazione, la «seconda vista»." },
+    cortical: { name: "Cataratta corticale", note: "Opacità a cuneo che dalla periferia avanzano verso il centro, come raggi. Sposta la fessura per vederle entrare nella sezione." },
+    psc: { name: "Cataratta sottocapsulare posteriore", note: "Una placca granulosa davanti alla capsula posteriore, vicino all'asse visivo: abbaglia e disturba anche quando è piccola. È spesso legata ai corticosteroidi." },
+  };
   const TEARS = { name: "Lacrime", note: "Due piccole aperture vicino al naso, i punti lacrimali, le drenano. Se sono troppe tutte insieme, traboccano (epifora)." };      // while it cries
   const depthOf = s => s.m ? (s.m > 50 ? 0 : A.dForFov(s.m)) : A.dForRetina(s.r);
   U.stopIndex = () => { const L = U.STOPS[S.route]; let i = 0; for (let k = 1; k < L.length; k++) if (S.d >= depthOf(L[k])) i = k; return i; };
@@ -6154,7 +6366,7 @@ void main(){
   /* ---------- captions ---------- */
   let shown = '', swapT = 0;
   const caption = () => {
-    const i = U.stopIndex(), s = i === 0 && (E.tears.due() || E.tears.look > 0.35) ? TEARS : U.STOPS[S.route][i], key = S.route + s.name;
+    const i = U.stopIndex(), s = i === 0 && (E.tears.due() || E.tears.look > 0.35) ? TEARS : S.route === 2 && i > 0 && CATARACT[E.modules.slit.want.type] || U.STOPS[S.route][i], key = S.route + s.name;
     if (key === shown) return;
     shown = key; const w = $('where'); w.classList.add('swap'); clearTimeout(swapT);
     swapT = setTimeout(() => { $('title').textContent = s.name; $('note').textContent = s.note; w.classList.remove('swap'); }, 240);
@@ -6195,11 +6407,99 @@ void main(){
     $('depth').classList.toggle('on', S.d > 0.02 && S.t - railT < 2.2);
   };
   let pressed = -1;
-  const keys = () => { if (pressed === Mo.wantRoute) return; pressed = Mo.wantRoute; $('k1').setAttribute('aria-pressed', String(pressed === 0)); $('k2').setAttribute('aria-pressed', String(pressed === 1)); };
+  const keys = () => { if (pressed === Mo.wantRoute) return; pressed = Mo.wantRoute; $('k1').setAttribute('aria-pressed', String(pressed === 0)); $('k2').setAttribute('aria-pressed', String(pressed === 1)); $('k3').setAttribute('aria-pressed', String(pressed === 2)); };
+
+  /* ---------- the slit lamp (key 3): panel, plan of the front of the eye, names on the picture ---------- */
+  const Slit = E.modules.slit, W = Slit.want, it = (v, n = 1) => v.toFixed(n).replace('.', ',');
+  const reach = D => D <= 0 ? 'lontano' : D < 1 ? `a ${it(1 / D, 1).replace(',0', '')} m` : `a ${Math.round(100 / D)} cm`;
+  const dio = v => it(v, v * 4 % 2 ? 2 : v % 1 ? 1 : 0);
+  const words = () => {
+    const amp = Slit.amplitude(W.age), short = W.near - amp, p = $('lSay');
+    $('lAgeV').textContent = `${W.age} anni`; $('lNearV').textContent = W.near ? `${reach(W.near).slice(2)} (${dio(W.near)} D)` : 'lontano';
+    $('lGradeV').textContent = W.type === 'none' ? '' : W.grade < 0.34 ? 'iniziale' : W.grade < 0.72 ? 'moderata' : 'avanzata'; $('lGradeRow').classList.toggle('idle', W.type === 'none'); $('lGrade').disabled = W.type === 'none';
+    const line = (strong, rest) => { const b = document.createElement('b'); b.textContent = strong; p.append(b, rest, document.createElement('br')); }; p.textContent = '';
+    if (short > 0.01) line(`Sfocato ${reach(W.near)}:`, ` mancano ${it(short)} D`); else line(W.near ? `A fuoco ${reach(W.near)}` : 'A riposo:', W.near ? ` con ${dio(W.near)} D` : ' a fuoco per lontano');
+    p.append(`Ampiezza media: ${it(amp)} D${amp < 4 ? ' (presbiopia)' : ''}`, document.createElement('br'), `Punto prossimo: ${amp > 0.05 ? reach(amp).slice(2) : 'nessuno'}`);
+  };
+
+  // The plan: a cut through the front of the eye, light from the left, true to scale. 10.2 px per mm.
+  const NS = 'http://www.w3.org/2000/svg', el = (tag, at, box) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); box.append(e); return e; };
+  const PX = 10.2, plan = {}, pt = (z, r) => `${(6 + z * PX).toFixed(2)} ${(86 - r * PX).toFixed(2)}`, both = f => f(1) + f(-1);
+  const arc = (R, z0, a, b) => { let s = ''; for (let i = 0; i <= 24; i++) { const r = a + (b - a) * i / 24; s += (i ? 'L' : 'M') + pt(z0 + R - Math.sqrt(R * R - r * r), r); } return s; };
+  const drawPlan = () => {
+    const box = $('plan'), ink = 'rgb(236 232 226 / .75)';
+    el('path', { d: arc(7.8, 0, -5.9, 5.9), stroke: 'rgb(170 205 230 / .8)', 'stroke-width': 5, fill: 'none' }, box);
+    el('path', { d: arc(11.7, 1.35, 5.85, 8.2) + arc(11.7, 1.35, -5.85, -8.2), stroke: ink, 'stroke-width': 6, fill: 'none' }, box);
+    plan.fibres = el('path', { stroke: 'rgb(143 230 223 / .85)', 'stroke-width': 0.9, fill: 'none' }, box);
+    plan.muscle = el('path', { fill: 'rgb(196 92 78)' }, box);
+    plan.iris = el('path', { stroke: 'rgb(150 112 70)', 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }, box);
+    plan.lens = el('path', { stroke: 'rgb(236 232 226 / .9)', 'stroke-width': 1.2 }, box); plan.core = el('path', { fill: 'rgb(255 255 255 / .13)' }, box);
+    plan.leads = el('path', { class: 'lead' }, box);
+    const T = (y, s, c) => { const e = el('text', { x: 142, y, ...(c && { class: c }) }, box); e.textContent = s; return e; };
+    T(17, 'Muscolo ciliare'); plan.m = T(31, '', 'is'); T(54, 'Zonula di Zinn'); plan.z = T(68, '', 'is'); T(91, 'Cristallino'); plan.l = T(105, '', 'is'); plan.t = T(119, ''); T(158, 'Luce da sinistra, in scala').setAttribute('opacity', 0.55);
+  };
+  const movePlan = () => {
+    const N = Slit.now, G = Slit.shape(N.age, N.acc), Re = G.re, ring = Slit.ringRadius(N.effort), n = 9, up = [], down = [];
+    const S = (r, R, K) => r * r / (R * (1 + Math.sqrt(1 - (1 + K) * r * r / (R * R)))), za = G.front + S(Re, G.ra, -4), zb = G.back - S(Re, G.rp, -3), ze = za + (zb - za) * 0.42;       // both faces meet in a blunt equator
+    for (let i = -40; i <= 40; i++) { const r = Re * Math.sin(i / 40 * Math.PI / 2), c = Math.pow(1 - Math.pow(Math.abs(r / Re), n), 0.5); up.push(pt(ze - (ze - G.front - S(r, G.ra, -4)) * c, r)); down.push(pt(ze + (G.back - S(r, G.rp, -3) - ze) * c, r)); }
+    plan.lens.setAttribute('d', 'M' + up.join('L') + 'L' + down.reverse().join('L') + 'Z');
+    const a = N.age, [n0, n1, n2] = N.cat, yellow = clamp((a - 20) / 50); plan.lens.setAttribute('fill', `rgb(${190 + 40 * yellow} ${205 - 5 * yellow} ${215 - 90 * yellow} / .30)`);
+    plan.core.setAttribute('d', `M${pt(G.zc - G.core / 2, 0)}A${G.core / 2 * PX} ${3.4 * PX} 0 1 1 ${pt(G.zc + G.core / 2, 0)}A${G.core / 2 * PX} ${3.4 * PX} 0 1 1 ${pt(G.zc - G.core / 2, 0)}Z`); plan.core.setAttribute('fill', n0 > 0.02 ? `rgb(214 150 60 / ${0.15 + 0.6 * n0})` : 'rgb(255 255 255 / .13)');
+    const e = N.effort / 8, zr = 4.75 - 0.25 * e, rest = Slit.ringRadius(0) - 4.6, slack = Math.max(0, rest - (ring - Re)), sagging = Math.sqrt(slack) * 0.95;
+    plan.muscle.setAttribute('d', both(s => `M${pt(3.75, 6.35 * s)}Q${pt(3.9 - 0.2 * e, (ring - 0.05) * s)} ${pt(zr, ring * s)}Q${pt(5.4, (ring + 0.25) * s)} ${pt(7.6, 8.15 * s)}L${pt(6.6, 7.95 * s)}Q${pt(5, 7.35 * s)} ${pt(3.75, 6.35 * s)}Z`));
+    plan.fibres.setAttribute('d', both(s => [[-0.55, 0.18], [-0.15, 0.03], [0.3, 0.02], [0.75, 0.2]].map(([z, r], i) => { const z1 = zr + (i - 1) * 0.16, z2 = ze + z, r2 = Re - r; return `M${pt(z1, (ring + 0.1) * s)}Q${pt((z1 + z2) / 2 + sagging * (i < 2 ? -0.35 : 0.55), ((ring + r2) / 2 - sagging * 0.35) * s)} ${pt(z2, r2 * s)}`; }).join('')));
+    const zi = G.front + S(3.8, G.ra, -4) - 0.32; plan.iris.setAttribute('d', both(s => `M${pt(zi, 3.95 * s)}Q${pt(zi - 0.1, 5 * s)} ${pt(3.45, 6 * s)}`));
+    plan.leads.setAttribute('d', `M138 13H112L${pt(5.4, 7.1)}M138 50H112L${pt((zr + ze) / 2 + 0.25, (ring + Re) / 2)}M138 87H${6 + (G.back - 0.5) * PX}`);
+    const amp = Slit.amplitude(N.age), put = (t, s) => { if (t.textContent !== s) t.textContent = s; };
+    put(plan.m, N.effort > 0.4 ? 'contratto' : 'rilassato'); put(plan.z, N.effort > 0.4 ? 'allentata' : 'in tensione');
+    put(plan.t, `spessore ${it(G.T)} mm`); put(plan.l, N.effort <= 0.4 ? 'più appiattito' : W.near - amp > 0.4 && amp < 4 ? (amp < 1 ? 'rigido, non si incurva' : 'rigido, si incurva poco') : 'più convesso');
+  };
+
+  // Names on the picture. Each hangs on a point of the section and moves with it.
+  const TAGS = [['Cornea', 'cornea', 2.75, -1], ['Camera anteriore', 'chamber', 1.75, -1], ['Capsula anteriore', 'front', 0.75, -1], ['Corteccia', 'cortexA', -0.35, -1], ['Capsula posteriore', 'back', 1.75, 1], ['Corteccia', 'cortexP', 0.75, 1], ['Nucleo', 'nucleus', -0.35, 1]];
+  const ILL = { nuclear: ['Nucleo opacizzato', 'nucleus', -0.35, 1], psc: ['Placca sottocapsulare', 'back', 0.1, 1] };
+  let tags = [];
+  const drawTags = () => { const box = $('tags'); tags = [...TAGS, ILL.nuclear].map((t, i) => { const g = el('g', i === TAGS.length ? { class: 'ill' } : {}, box); return { g, p: el('path', {}, g), c: el('circle', { r: 2 }, g), t: el('text', { 'text-anchor': t[3] < 0 ? 'end' : 'start' }, g) }; }); };
+  const moveTags = () => {
+    const N = Slit.now, G = Slit.shape(N.age, N.acc), c = A.pupilOnScreen(), w = innerWidth, h = innerHeight, sx = x => (x + c[0]) / S.fovX * w + w / 2, sy = y => h / 2 - (y + c[1]) / S.fovY * h, ppm = h / S.fovY;
+    [...TAGS, ILL[W.type]].forEach((d, i) => {
+      const o = tags[i]; if (!d || i < TAGS.length && W.type === 'nuclear' && d[1] === 'nucleus') { o.g.style.display = 'none'; return; } o.g.style.display = '';
+      const [name, at, y, side] = d, [x] = Slit.at(G, y, Slit.depth[at](G)), X = sx(x), Y = sy(y);
+      if (d === ILL.psc && Math.abs(x - 0.1) > 0.9 * (0.35 + 1.8 * N.cat[2])) { o.g.style.display = 'none'; return; }      // only while the slit really cuts through the plaque
+      let edge = side < 0 ? sx(Slit.at(G, y, Slit.depth.cornea(G))[0]) - 0.32 * ppm : sx(Slit.at(G, y, Slit.depth.back(G))[0]) + 0.55 * ppm;          // left of the cornea, right of the lens
+      if (o.t.textContent !== name) { o.t.textContent = name; o.wide = o.t.getComputedTextLength(); }
+      edge = side < 0 ? Math.max(edge, wall + 16 + o.wide) : Math.min(edge, w - 24 - o.wide);      // never under the panel nor off the picture
+      if ((X - edge) * side > -8 || Y < 14 || Y > (side < 0 ? floor[0] : floor[1])) { o.g.style.display = 'none'; return; }     // close up, some have no room
+      o.c.setAttribute('cx', X); o.c.setAttribute('cy', Y); o.p.setAttribute('d', `M${X} ${Y}H${edge}`); o.t.setAttribute('x', edge + 6 * side); o.t.setAttribute('y', Y + 4.5);
+    });
+  };
+
+  let lensOn = null, wall = 0, floor = [0, 0];                                                     // wall: right edge of the panel, px; floor: where the caption and the buttons begin
+  /** How much room the panel leaves for the eye. */
+  const seat = () => {
+    const w = innerWidth, h = innerHeight, r = $('lens').getBoundingClientRect(), slim = w <= 720; wall = r.right; floor = [$('where').getBoundingClientRect().top - 12, $('keys').getBoundingClientRect().top - 12];
+    if (slim) { const top = r.bottom + 6, low = Math.min(h - 74 - $('where').offsetHeight, h - 160) - 6, room = Math.max(low - top, 150); Slit.fit = Math.min(w, room); Slit.off = [0, (h / 2 - (top + low) / 2) / h]; }
+    else { Slit.fit = Math.min(h, w - r.right - 24); const half = 3.9 / 8.8 * Slit.fit; Slit.off = [clamp(r.right + half + 120 - w / 2, 0, Math.max(0, w / 2 - half - 24)) / h, 0]; }
+  };
+  const lamp = () => {
+    const on = Slit.on(); if (on !== lensOn) { lensOn = on; $('lens').classList.toggle('on', on); $('lens').inert = !on; $('tips').classList.toggle('away', on); }
+    $('tags').classList.toggle('on', on && Slit.now.k > 0.8 && $('lTags').checked && innerWidth > 720);
+    if (Slit.now.k <= 0) return;
+    movePlan(); if (innerWidth > 720) moveTags();
+  };
+  const bindLens = () => {
+    drawPlan(); drawTags(); words(); seat(); addEventListener('resize', seat);
+    const read = () => { W.age = +$('lAge').value; W.near = +$('lNear').value; W.grade = $('lGrade').value / 100; W.type = document.querySelector('#lens input[name="cat"]:checked').value; words(); };
+    $('lens').addEventListener('input', read);
+    const leave = e => { if (e.type === 'pointerup' ? e.target.type === 'range' : e.detail) document.activeElement?.blur(); };      // used with the mouse: the arrow keys go back to the zoom. detail 0 = from the keyboard
+    $('lens').addEventListener('pointerup', leave); $('lens').addEventListener('click', leave);
+    read();
+  };
+
 
   const veil = () => { const k = Math.round(smooth(0.5, 2.4, S.d) * 20) / 20; if (k !== deep) { deep = k; $('hud').style.setProperty('--deep', k); } };
 
-  U.update = () => { rail(); caption(); scaleBar(); keys(); veil(); };
+  U.update = () => { rail(); caption(); scaleBar(); keys(); veil(); lamp(); };
 
   /* ---------- hints leave once they have been used, or after a while ---------- */
   const used = new Set(); let tipsOff = false;
@@ -6207,7 +6507,8 @@ void main(){
 
   /* ---------- input ---------- */
   U.bind = () => {
-    const c = E.canvas, I = Mo.in;
+    const c = E.canvas, I = Mo.in; bindLens();
+    const onPanel = e => !!e.target.closest?.(S.lensK > 0.3 ? '#lens, #keys' : '#lens');                                       // there the mouse works the controls, not the eye
     const aim = e => {
       const x = clamp(e.clientX / innerWidth * 2 - 1, -1, 1), y = clamp(1 - e.clientY / innerHeight * 2, -1, 1);
       if (e.pointerType !== 'touch' && x === I.x && y === I.y) return;                        // a click alone is no movement
@@ -6233,6 +6534,7 @@ void main(){
 
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch' && !touches.has(e.pointerId)) return;                     // a finger that came down on a button
+      if (onPanel(e) && !down) return;
       aim(e);
       if (e.pointerType !== 'touch') { if (e.button >= 0 || down & ~e.buttons) buttons(e); return; }
       touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -6269,16 +6571,17 @@ void main(){
 
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const way = { ArrowUp: 1, '+': 1, '=': 1, ArrowDown: -1, '-': -1 }[e.key]; if (way) { e.preventDefault(); Mo.zoomBy(way * 0.24); use('zoom'); }      // for those without a wheel
+      const way = { ArrowUp: 1, '+': 1, '=': 1, ArrowDown: -1, '-': -1 }[e.key]; if (way && !e.target.closest?.('#lens')) { e.preventDefault(); Mo.zoomBy(way * 0.24); use('zoom'); }      // for those without a wheel
       if (e.repeat) return;
-      if (e.code === 'Space' && !document.activeElement?.matches('button')) { e.preventDefault(); Mo.blinkDown(); use('blink'); }
+      if (e.code === 'Space' && !document.activeElement?.matches('button, input')) { e.preventDefault(); Mo.blinkDown(); use('blink'); }
       if (e.code === 'KeyC') { Mo.nextColour(); use('colour'); }
       if (e.code === 'KeyT' || e.key.toLowerCase() === 't') { Mo.cry(); use('key'); }
       if (e.code === 'Digit1' || e.code === 'Numpad1' || e.key === '1') { Mo.go(0); use('key'); }
       if (e.code === 'Digit2' || e.code === 'Numpad2' || e.key === '2') { Mo.go(1); use('key'); }
+      if (e.code === 'Digit3' || e.code === 'Numpad3' || e.key === '3') { Mo.go(2); use('key'); }
     });
     addEventListener('keyup', e => { if (e.code === 'Space') Mo.blinkUp(); });
-    [0, 1].forEach(r => $('k' + (r + 1)).addEventListener('click', e => { Mo.go(r); use('key'); if (e.detail) e.currentTarget.blur(); }));   // detail 0 = pressed from the keyboard: keep the focus there
+    [0, 1, 2].forEach(r => $('k' + (r + 1)).addEventListener('click', e => { Mo.go(r); use('key'); if (e.detail) e.currentTarget.blur(); }));   // detail 0 = pressed from the keyboard: keep the focus there
   };
   U.showTips = () => setTimeout(() => { tipsOff = true; $('tips').classList.add('off'); }, 14000);
 })();

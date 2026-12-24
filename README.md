@@ -7,7 +7,7 @@ A realistic human eye in a single HTML file. It looks at your mouse, blinks, cha
 > [!NOTE]
 > This was made by AI. It is not scientifically accurate.
 
-This copy is a modified version: the text inside the eye has been translated into Italian. The original is by [Mohammed Hashim](https://github.com/mhnoni/Interactive-eye).
+This copy is a modified version: the text inside the eye has been translated into Italian, and a slit-lamp view of the crystalline lens has been added (key <kbd>3</kbd>). The original is by [Mohammed Hashim](https://github.com/mhnoni/Interactive-eye).
 
 ## Controls
 
@@ -19,6 +19,7 @@ This copy is a modified version: the text inside the eye has been translated int
 | Zoom in and out | Mouse wheel, <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>+</kbd> <kbd>-</kbd> | Pinch with two fingers |
 | Go into the iris | <kbd>1</kbd> | The **1 Iris** button |
 | Go through the pupil | <kbd>2</kbd> | The **2 Pupil** button |
+| Show the lens at the slit lamp | <kbd>3</kbd>, then move the mouse to move the slit | The **3 Cristallino** button, then drag |
 | Make it cry | <kbd>T</kbd> | |
 
 ## Features
@@ -52,9 +53,24 @@ One smooth zoom goes from the whole eye down to the inside of a cell. There are 
 - A scale bar shows how small everything is, and a marker on the right shows how deep you are.
 - The cones and rods look like a colorized electron microscope picture.
 
+### The lens at the slit lamp
+
+Key <kbd>3</kbd> darkens the room, dilates the pupil and shows the lens in optical section: cornea, anterior chamber, capsule, cortex with its zones of discontinuity, and nucleus. A panel controls:
+
+- **Age** (20 to 70): the lens grows thicker and yellower.
+- **Distance of the object:** the ciliary muscle contracts, the zonule slackens and the lens rounds up, as far as the age allows. Past that point the panel says how many dioptres are missing (presbyopia).
+- **Cataract:** nuclear, cortical or posterior subcapsular, from early to advanced.
+
+What the numbers rest on, and where they stop:
+
+- Radii, thickness and chamber depth follow regressions by Dubbelman et al. ([2001](https://doi.org/10.1097/00006324-200106000-00013), [2003](https://doi.org/10.1016/s0042-6989(03)00428-0), [2005](https://doi.org/10.1016/j.visres.2004.07.032)), measured between 16 and 65 years. Changes of the equator and the ciliary ring follow [Richdale et al. 2013](https://doi.org/10.1167/iovs.12-10619).
+- The amplitude of accommodation is Hofstetter's mean, 18.5 − 0.3 × age. It is an average, for an emmetropic eye.
+- Brightness, colors and clouding are drawn by eye. The three degrees of cataract are **not** LOCS III grades.
+- The section is seen at an angle, so the scale bar holds for heights, not for depths. The distortion by the cornea and the lens itself is left out.
+
 ### Under the hood
 
-- One file of about 550 KB with no libraries and no image files. Everything is drawn live on the graphics card with WebGL2, and it works offline.
+- One file of about 580 KB with no libraries and no image files. Everything is drawn live on the graphics card with WebGL2, and it works offline.
 - It lowers its resolution by itself when a computer is too slow, so the motion stays smooth.
 - It respects the system setting for reduced motion.
 - It needs an up-to-date browser with WebGL2 and hardware acceleration. Tested in Chrome on Windows.
